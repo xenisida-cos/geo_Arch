@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Архіпелаги — Острівні Скарби Землі</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ocean-deep: #020d18;
+    --ocean-mid: #04213a;
+    --ocean-light: #083657;
+    --teal: #00b4a0;
+    --teal-pale: #7eeee6;
+    --sand: #f0d9b0;
+    --sand-dark: #c4a06a;
+    --white: #f5f7fa;
+    --mist: rgba(245,247,250,0.55);
+    --glass: rgba(0,180,160,0.08);
+    --glass-border: rgba(0,180,160,0.2);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100vh; width: 100vw; overflow: hidden; background: var(--ocean-deep); }
+  body { font-family: 'DM Mono', monospace; color: var(--white); }
+ 
+  /* ── WAVE BG ── */
+  .wave-bg {
+    position: absolute; inset: 0; z-index: 0; overflow: hidden;
+  }
+  .wave-bg svg { position: absolute; bottom: 0; width: 200%; animation: wave-drift 18s linear infinite; opacity: 0.07; }
+  .wave-bg svg:nth-child(2) { animation-duration: 26s; animation-direction: reverse; opacity: 0.04; bottom: 40px; }
+  @keyframes wave-drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+ 
+  /* ── DECK ── */
+  .deck { width: 100vw; height: 100vh; position: relative; }
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.7s cubic-bezier(.4,0,.2,1), transform 0.7s cubic-bezier(.4,0,.2,1);
+    transform: translateY(20px);
+    overflow: hidden;
+  }
+  .slide.active { opacity: 1; pointer-events: all; transform: translateY(0); }
+  .slide-inner {
+    position: relative; z-index: 2;
+    width: 100%; max-width: 1080px;
+    padding: clamp(2rem, 5vw, 4rem);
+  }
+ 
+  /* ── NOISE LAYER ── */
+  .slide::before {
+    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    opacity: 0.018; mix-blend-mode: overlay;
+  }
+ 
+  /* ── NAV ── */
+  .nav {
+    position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 16px; z-index: 200;
+    background: rgba(2,13,24,0.8); backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    padding: 10px 26px; border-radius: 50px;
+  }
+  .nav-btn {
+    width: 36px; height: 36px; border: 1px solid var(--glass-border);
+    background: var(--glass); color: var(--teal);
+    border-radius: 50%; font-size: 1.1rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { background: rgba(0,180,160,0.18); border-color: var(--teal); transform: scale(1.1); }
+  .dots { display: flex; gap: 8px; }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: rgba(0,180,160,0.22); cursor: pointer;
+    transition: all 0.3s;
+  }
+  .dot.active { background: var(--teal); width: 22px; border-radius: 99px; }
+  .counter { font-size: 0.7rem; color: var(--teal); font-family: 'DM Mono', monospace; letter-spacing: 0.12em; min-width: 40px; text-align: center; }
+ 
+  /* ── REVEAL ── */
+  .rev { opacity: 0; transform: translateY(16px); }
+ 
+  /* ── LABEL ── */
+  .label {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--teal); font-family: 'DM Mono', monospace;
+    margin-bottom: 1rem;
+  }
+  .label::before { content: ''; width: 24px; height: 1px; background: var(--teal); }
+ 
+  /* ── HEADINGS ── */
+  h1, h2 { font-family: 'Cormorant Garamond', serif; line-height: 1.1; }
+  h1 { font-size: clamp(2.8rem, 7vw, 6rem); font-weight: 300; font-style: italic; }
+  h2 { font-size: clamp(2rem, 4.5vw, 3.6rem); font-weight: 600; }
+ 
+  /* ── GLASS CARD ── */
+  .card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: clamp(1rem, 2vw, 1.6rem);
+    transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,180,160,0.12); border-color: var(--teal); }
+ 
+  /* ── TEAL LINE ── */
+  .teal-line { height: 1px; background: linear-gradient(90deg, transparent, var(--teal), transparent); margin: 1.2rem 0; }
+ 
+  /* ── STAT BIG ── */
+  .big-stat { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(3rem,8vw,7rem); color: var(--teal); line-height: 1; }
+ 
+  /* ── MAP DOTS ── */
+  .map-wrap { position: relative; width: 100%; }
+  .map-dot {
+    position: absolute; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--teal); box-shadow: 0 0 0 4px rgba(0,180,160,0.25);
+    cursor: pointer; transition: transform 0.2s;
+  }
+  .map-dot:hover { transform: scale(1.6); }
+  .map-dot::after {
+    content: attr(data-name); position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    font-size: 0.6rem; white-space: nowrap; color: var(--teal-pale); letter-spacing: 0.1em;
+    font-family: 'DM Mono', monospace; background: rgba(2,13,24,0.85); padding: 2px 6px; border-radius: 4px;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .map-dot:hover::after { opacity: 1; }
+ 
+  /* ── RING ANIMATION ── */
+  @keyframes ring-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(0,180,160,0.4); }
+    70% { box-shadow: 0 0 0 14px rgba(0,180,160,0); }
+    100% { box-shadow: 0 0 0 0 rgba(0,180,160,0); }
+  }
+  .pulse { animation: ring-pulse 2.5s ease-in-out infinite; }
+ 
+  /* ── FLOAT ── */
+  @keyframes float-slow { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  .floater { animation: float-slow 5s ease-in-out infinite; display: inline-block; }
+ 
+  /* ── PROGRESS BAR ── */
+  .pbar { background: rgba(255,255,255,0.06); border-radius: 99px; height: 6px; overflow: hidden; margin-top: 6px; }
+  .pfill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--teal-pale)); border-radius: 99px; width: 0; transition: width 0.8s ease; }
+ 
+  /* ── SLIDE 1 ── */
+  #s1 { background: radial-gradient(ellipse at 60% 40%, #062e4e 0%, var(--ocean-deep) 70%); }
+  #s1 .hero-title { color: var(--white); }
+  #s1 .hero-title em { color: var(--teal); }
+  .coords { font-family: 'DM Mono', monospace; font-size: 0.65rem; color: var(--sand-dark); letter-spacing: 0.18em; }
+ 
+  /* ── SLIDE 2 ── */
+  #s2 { background: radial-gradient(ellipse at 30% 60%, #041f35 0%, var(--ocean-deep) 70%); }
+ 
+  /* ── SLIDE 3 ── */
+  #s3 { background: radial-gradient(ellipse at 70% 30%, #03192d 0%, var(--ocean-deep) 70%); }
+ 
+  /* ── SLIDE 4 ── */
+  #s4 { background: radial-gradient(ellipse at 50% 70%, #051c30 0%, var(--ocean-deep) 70%); }
+ 
+  /* ── SLIDE 5 ── */
+  #s5 { background: radial-gradient(ellipse at 20% 50%, #041a2e 0%, var(--ocean-deep) 70%); }
+ 
+  /* ── SLIDE 6 ── */
+  #s6 { background: radial-gradient(ellipse at 50% 50%, #061e34 0%, var(--ocean-deep) 70%); }
+ 
+  /* ── SPOTLIGHT ── */
+  #spotlight { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
+ 
+  /* ── SCROLL ISLANDS ── */
+  .island-row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .island-tag {
+    font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.12em;
+    padding: 6px 14px; border-radius: 99px;
+    border: 1px solid var(--glass-border); color: var(--teal-pale);
+    background: var(--glass); cursor: default;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .island-tag:hover { background: rgba(0,180,160,0.15); border-color: var(--teal); }
+ 
+  /* ── GRID UTIL ── */
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 640px) { .g2, .g3 { grid-template-columns: 1fr; } }
+ 
+  /* ── OCEAN CIRCLE BG ── */
+  .circle-deco {
+    position: absolute; border-radius: 50%; pointer-events: none;
+    border: 1px solid rgba(0,180,160,0.1);
+  }
+</style>
+</head>
+<body>
+ 
+<div id="spotlight"></div>
+ 
+<div class="deck">
+ 
+  <!-- ══ SLIDE 1 — ТИТУЛ ══ -->
+  <div class="slide active" id="s1" data-slide="1">
+    <div class="wave-bg">
+      <svg viewBox="0 0 1440 120" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,60 C240,100 480,20 720,60 C960,100 1200,20 1440,60 L1440,120 L0,120 Z" fill="#00b4a0"/>
+        <path d="M0,80 C360,40 720,100 1080,60 C1260,40 1380,70 1440,80 L1440,120 L0,120 Z" fill="#00b4a0" opacity="0.5"/>
+      </svg>
+      <svg viewBox="0 0 1440 120" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,40 C300,80 600,10 900,50 C1100,80 1300,30 1440,50 L1440,120 L0,120 Z" fill="#00b4a0"/>
+      </svg>
+    </div>
+    <div class="circle-deco" style="width:600px;height:600px;right:-200px;top:-150px;"></div>
+    <div class="circle-deco" style="width:300px;height:300px;right:80px;top:60px;"></div>
+    <div class="slide-inner" style="display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:3rem;">
+      <div>
+        <div class="label rev">Географія · Природа</div>
+        <h1 class="hero-title rev" style="margin-bottom:1.2rem;">
+          Архі­<em>пелаги</em>
+        </h1>
+        <p class="rev" style="color:var(--mist);font-size:0.9rem;line-height:1.8;max-width:380px;font-family:'Cormorant Garamond',serif;font-size:1.1rem;">
+          Острівні скарбниці нашої планети — унікальні географічні утворення, що поєднують тисячі островів, культур та екосистем.
+        </p>
+        <div class="teal-line rev" style="max-width:260px;"></div>
+        <div class="coords rev">Чернишов Михайло · П-125</div>
+      </div>
+      <div style="text-align:center;position:relative;">
+        <div class="floater rev" style="font-size:clamp(6rem,14vw,12rem);line-height:1;">🏝️</div>
+        <div style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-family:'DM Mono',monospace;font-size:0.6rem;color:var(--teal);letter-spacing:0.2em;white-space:nowrap;">ARCHIPELAGO · ЗЕМЛЯ · ВОДА</div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- ══ SLIDE 2 — ЩО ТАКЕ АРХІПЕЛАГ ══ -->
+  <div class="slide" id="s2" data-slide="2">
+    <div class="wave-bg">
+      <svg viewBox="0 0 1440 120" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,60 C240,100 480,20 720,60 C960,100 1200,20 1440,60 L1440,120 L0,120 Z" fill="#00b4a0"/>
+      </svg>
+    </div>
+    <div class="slide-inner">
+      <div class="label rev">Визначення</div>
+      <h2 class="rev" style="margin-bottom:0.6rem;">Що таке <span style="color:var(--teal);">архіпелаг?</span></h2>
+      <div class="teal-line rev"></div>
+      <div class="g2 rev" style="margin-top:1.2rem;align-items:start;">
+        <div>
+          <p style="font-family:'Cormorant Garamond',serif;font-size:1.15rem;line-height:1.8;color:var(--sand);margin-bottom:1.2rem;">
+            <strong style="color:var(--white);">Архіпелаг</strong> — це група островів, розташованих близько один від одного в морі або океані. Слово походить від грецького <em style="color:var(--teal-pale);">«Arkhipelagos»</em> — «головне море».
+          </p>
+          <div class="card" style="margin-bottom:12px;">
+            <div style="font-size:0.65rem;color:var(--teal);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:6px;">Типи утворення</div>
+            <div style="font-size:0.82rem;color:var(--mist);line-height:1.9;">
+              🌋 Вулканічного походження<br>
+              🪨 Континентальні фрагменти<br>
+              🪸 Коралові атоли<br>
+              🌊 Тектонічні зсуви
+            </div>
+          </div>
+          <div class="card">
+            <div style="font-size:0.65rem;color:var(--teal);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:6px;">Мінімальний склад</div>
+            <div style="font-size:0.82rem;color:var(--mist);">Від 2 островів — офіційно архіпелаг</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card" style="text-align:center;padding:1.4rem;">
+            <div class="big-stat">18 000+</div>
+            <div style="font-size:0.7rem;color:var(--sand-dark);letter-spacing:0.12em;text-transform:uppercase;margin-top:4px;">островів в архіпелазі Малайзія</div>
+          </div>
+          <div class="card" style="text-align:center;padding:1.4rem;">
+            <div class="big-stat" style="font-size:clamp(2rem,5vw,4.5rem);">17 508</div>
+            <div style="font-size:0.7rem;color:var(--sand-dark);letter-spacing:0.12em;text-transform:uppercase;margin-top:4px;">островів — Індонезія (найбільший архіпелаг)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- ══ SLIDE 3 — НАЙВІДОМІШІ АРХІПЕЛАГИ ══ -->
+  <div class="slide" id="s3" data-slide="3">
+    <div class="slide-inner">
+      <div class="label rev">Географія</div>
+      <h2 class="rev" style="margin-bottom:0.5rem;">Найвідоміші <span style="color:var(--teal);">архіпелаги</span> світу</h2>
+      <div class="teal-line rev"></div>
+      <div class="g3 rev" style="margin-top:1.2rem;">
+        <div class="card">
+          <div style="font-size:2rem;margin-bottom:8px;">🇮🇩</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;color:var(--teal-pale);margin-bottom:4px;">Індонезія</div>
+          <div style="font-size:0.72rem;color:var(--mist);line-height:1.7;">17 508 островів · Найбільший архіпелаг · 270 млн населення</div>
+          <div class="pbar"><div class="pfill" data-w="100"></div></div>
+        </div>
+        <div class="card">
+          <div style="font-size:2rem;margin-bottom:8px;">🇵🇭</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;color:var(--teal-pale);margin-bottom:4px;">Філіппіни</div>
+          <div style="font-size:0.72rem;color:var(--mist);line-height:1.7;">7 641 острів · Тихий океан · 110 млн населення</div>
+          <div class="pbar"><div class="pfill" data-w="44"></div></div>
+        </div>
+        <div class="card">
+          <div style="font-size:2rem;margin-bottom:8px;">🇯🇵</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;color:var(--teal-pale);margin-bottom:4px;">Японія</div>
+          <div style="font-size:0.72rem;color:var(--mist);line-height:1.7;">6 852 острови · Тихий океан · 125 млн населення</div>
+          <div class="pbar"><div class="pfill" data-w="39"></div></div>
+        </div>
+        <div class="card">
+          <div style="font-size:2rem;margin-bottom:8px;">🇬🇧</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;color:var(--teal-pale);margin-bottom:4px;">Британські о-ви</div>
+          <div style="font-size:0.72rem;color:var(--mist);line-height:1.7;">6 289 островів · Атлантика · Велика Британія + Ірландія</div>
+          <div class="pbar"><div class="pfill" data-w="36"></div></div>
+        </div>
+        <div class="card">
+          <div style="font-size:2rem;margin-bottom:8px;">🇳🇿</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;color:var(--teal-pale);margin-bottom:4px;">Нова Зеландія</div>
+          <div style="font-size:0.72rem;color:var(--mist);line-height:1.7;">700+ островів · Тихий океан · унікальна флора</div>
+          <div class="pbar"><div class="pfill" data-w="24"></div></div>
+        </div>
+        <div class="card">
+          <div style="font-size:2rem;margin-bottom:8px;">🇲🇻</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;color:var(--teal-pale);margin-bottom:4px;">Мальдіви</div>
+          <div style="font-size:0.72rem;color:var(--mist);line-height:1.7;">1 192 острови · Індійський океан · коралові атоли</div>
+          <div class="pbar"><div class="pfill" data-w="7"></div></div>
+        </div>
+      </div>
+      <div style="font-size:0.6rem;color:var(--teal);letter-spacing:0.12em;margin-top:1rem;text-align:right;font-family:'DM Mono',monospace;opacity:0.6;">
+        ← BAR = відносна кількість островів
+      </div>
+    </div>
+  </div>
+ 
+  <!-- ══ SLIDE 4 — ПРИРОДА ТА ЕКОСИСТЕМА ══ -->
+  <div class="slide" id="s4" data-slide="4">
+    <div class="slide-inner">
+      <div class="label rev">Екологія</div>
+      <h2 class="rev" style="margin-bottom:0.5rem;">Природа <span style="color:var(--teal);">острівних</span> світів</h2>
+      <div class="teal-line rev"></div>
+      <div class="g2 rev" style="margin-top:1.2rem;align-items:start;">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card" style="border-left:3px solid var(--teal);">
+            <div style="font-size:1.5rem;margin-bottom:6px;">🪸 Коралові рифи</div>
+            <div style="font-size:0.8rem;color:var(--mist);line-height:1.7;">Архіпелаги — дім для 25% усього морського біорізноманіття. Великий Бар'єрний риф охоплює понад 2 900 окремих рифів.</div>
+          </div>
+          <div class="card" style="border-left:3px solid #7eeee6;">
+            <div style="font-size:1.5rem;margin-bottom:6px;">🦜 Ендемічні види</div>
+            <div style="font-size:0.8rem;color:var(--mist);line-height:1.7;">Острівна ізоляція породжує унікальні види. Галапагоські острови — 97% рептилій та 80% птахів — ендеміки.</div>
+          </div>
+          <div class="card" style="border-left:3px solid var(--sand-dark);">
+            <div style="font-size:1.5rem;margin-bottom:6px;">🌴 Тропічні ліси</div>
+            <div style="font-size:0.8rem;color:var(--mist);line-height:1.7;">Індонезійський архіпелаг містить третину тропічних лісів планети — легені Азії.</div>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="text-align:center;padding:2rem;margin-bottom:14px;">
+            <div style="font-size:3.5rem;margin-bottom:0.5rem;" class="floater">🦋</div>
+            <div class="big-stat" style="font-size:3.5rem;">400 000</div>
+            <div style="font-size:0.7rem;color:var(--sand-dark);letter-spacing:0.1em;text-transform:uppercase;">видів комах на архіпелазі Борнео</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;">
+              <span style="color:var(--mist);">Морські ссавці</span>
+              <span style="color:var(--teal-pale);">128 видів</span>
+            </div>
+            <div class="pbar"><div class="pfill" data-w="68"></div></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;">
+              <span style="color:var(--mist);">Морські птахи</span>
+              <span style="color:var(--teal-pale);">350 видів</span>
+            </div>
+            <div class="pbar"><div class="pfill" data-w="85"></div></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;">
+              <span style="color:var(--mist);">Риби коралових рифів</span>
+              <span style="color:var(--teal-pale);">4 000 видів</span>
+            </div>
+            <div class="pbar"><div class="pfill" data-w="100"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- ══ SLIDE 5 — КУЛЬТУРА ТА ЛЮДИ ══ -->
+  <div class="slide" id="s5" data-slide="5">
+    <div class="wave-bg">
+      <svg viewBox="0 0 1440 120" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,60 C360,110 720,10 1080,70 C1260,95 1380,40 1440,60 L1440,120 L0,120 Z" fill="#00b4a0"/>
+      </svg>
+    </div>
+    <div class="slide-inner">
+      <div class="label rev">Люди та культура</div>
+      <h2 class="rev" style="margin-bottom:0.5rem;"><span style="color:var(--teal);">Острівна</span> цивілізація</h2>
+      <div class="teal-line rev"></div>
+      <div class="rev" style="margin-top:1.2rem;">
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;align-items:start;">
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <p style="font-family:'Cormorant Garamond',serif;font-size:1.15rem;line-height:1.8;color:var(--sand);margin-bottom:0.5rem;">
+              Архіпелаги — колиски унікальних культур. Ізоляція островів сприяла збереженню мов, традицій та мистецтва, яких більше немає ніде на Землі.
+            </p>
+            <div class="island-row">
+              <span class="island-tag">Полінезійська навігація</span>
+              <span class="island-tag">Балійські ритуали</span>
+              <span class="island-tag">Японська естетика</span>
+              <span class="island-tag">Маорі Нової Зеландії</span>
+              <span class="island-tag">Гавайська хула</span>
+              <span class="island-tag">Карибський карнавал</span>
+              <span class="island-tag">Грецькі острівники</span>
+            </div>
+            <div class="g2" style="gap:10px;margin-top:4px;">
+              <div class="card" style="padding:1rem;">
+                <div style="font-size:0.65rem;color:var(--teal);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:4px;">Мов в Індонезії</div>
+                <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:2.2rem;color:var(--teal);">700+</div>
+              </div>
+              <div class="card" style="padding:1rem;">
+                <div style="font-size:0.65rem;color:var(--teal);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:4px;">Мов на Папуа НГ</div>
+                <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:2.2rem;color:var(--teal);">850+</div>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="card" style="text-align:center;padding:1.4rem;">
+              <div style="font-size:3rem;" class="floater">⛵</div>
+              <div style="font-size:0.75rem;color:var(--sand);margin-top:8px;line-height:1.6;font-family:'Cormorant Garamond',serif;">Полінезійці долали тисячі кілометрів океану на каное, орієнтуючись за зірками</div>
+            </div>
+            <div class="card" style="text-align:center;padding:1.2rem;">
+              <div style="font-size:0.65rem;color:var(--teal);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:4px;">населення на островах</div>
+              <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:2rem;color:var(--teal-pale);">730 млн</div>
+              <div style="font-size:0.68rem;color:var(--sand-dark);">≈ 9% людства</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- ══ SLIDE 6 — ЗАГРОЗИ ТА МАЙБУТНЄ ══ -->
+  <div class="slide" id="s6" data-slide="6">
+    <div class="slide-inner">
+      <div class="label rev">Сучасність · Виклики</div>
+      <h2 class="rev" style="margin-bottom:0.5rem;">Загрози та <span style="color:var(--teal);">збереження</span></h2>
+      <div class="teal-line rev"></div>
+      <div class="g2 rev" style="margin-top:1.2rem;align-items:start;">
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card" style="background:rgba(255,60,60,0.05);border-color:rgba(255,100,100,0.2);">
+            <div style="font-size:1.4rem;margin-bottom:6px;">🌊 Підняття рівня моря</div>
+            <div style="font-size:0.8rem;color:var(--mist);line-height:1.7;">Мальдіви можуть зникнути під водою до 2100 р. Середня висота — лише 1.5 м над рівнем моря.</div>
+          </div>
+          <div class="card" style="background:rgba(255,150,0,0.05);border-color:rgba(255,150,0,0.2);">
+            <div style="font-size:1.4rem;margin-bottom:6px;">🌡️ Знебарвлення рифів</div>
+            <div style="font-size:0.8rem;color:var(--mist);line-height:1.7;">Потепління океану вбиває корали. З 1980-х втрачено понад 50% коралових рифів планети.</div>
+          </div>
+          <div class="card" style="background:rgba(100,80,200,0.05);border-color:rgba(100,80,200,0.2);">
+            <div style="font-size:1.4rem;margin-bottom:6px;">🏗️ Зникнення мов</div>
+            <div style="font-size:0.8rem;color:var(--mist);line-height:1.7;">Щомісяця в світі зникає одна мова. Більшість — острівні та архіпелагові діалекти.</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card" style="background:rgba(0,180,160,0.06);padding:1.4rem;text-align:center;">
+            <div style="font-size:2.5rem;" class="floater">🌱</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--sand);line-height:1.7;margin-top:10px;">
+              Архіпелаги потребують захисту — як унікальні природні та культурні заповідники планети
+            </div>
+          </div>
+          <div class="card" style="padding:1.2rem;">
+            <div style="font-size:0.65rem;color:var(--teal);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:10px;">Морські заповідники</div>
+            <div style="font-size:0.78rem;color:var(--mist);line-height:1.9;">
+              ✦ Галапагос — під охороною ЮНЕСКО з 1978 р.<br>
+              ✦ Папуа Нова Гвінея — морський парк Кімбе<br>
+              ✦ Індонезія — мета-збереження Корал Трикутник
+            </div>
+          </div>
+          <div style="text-align:center;padding:0.5rem;">
+            <div style="font-family:'DM Mono',monospace;font-size:0.6rem;color:var(--teal);letter-spacing:0.2em;text-transform:uppercase;opacity:0.7;">
+              Зберегти острівний світ — наш спільний обов'язок
+            </div>
+            <div class="teal-line" style="max-width:200px;margin:0.8rem auto;"></div>
+            <div style="font-size:0.62rem;color:rgba(245,247,250,0.3);letter-spacing:0.15em;font-family:'DM Mono',monospace;">Дякую за увагу! · Презентація була зроблена для показу на уроці "Географія" · 2026.21.05</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+</div><!-- /deck -->
+ 
+<!-- NAV -->
+<div class="nav">
+  <button class="nav-btn" onclick="changeSlide(-1)">‹</button>
+  <div class="dots" id="dots"></div>
+  <button class="nav-btn" onclick="changeSlide(1)">›</button>
+  <span class="counter" id="counter">01 / 06</span>
+</div>
+ 
+<script>
+  let current = 1;
+  const total = document.querySelectorAll('.slide').length;
+  const dotsEl = document.getElementById('dots');
+  const counterEl = document.getElementById('counter');
+ 
+  for (let i = 1; i <= total; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 1 ? ' active' : '');
+    d.onclick = () => goToSlide(i);
+    dotsEl.appendChild(d);
+  }
+ 
+  function goToSlide(n) {
+    const prev = document.querySelector('.slide.active');
+    const next = document.querySelector('.slide[data-slide="' + n + '"]');
+    if (prev) prev.classList.remove('active');
+    if (next) { next.classList.add('active'); animateSlide(next); }
+    current = n; updateNav();
+  }
+ 
+  function changeSlide(d) {
+    let n = current + d;
+    if (n < 1) n = total;
+    if (n > total) n = 1;
+    goToSlide(n);
+  }
+ 
+  function updateNav() {
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i + 1 === current));
+    counterEl.textContent = String(current).padStart(2,'0') + ' / ' + String(total).padStart(2,'0');
+  }
+ 
+  function animateSlide(slide) {
+    slide.querySelectorAll('.rev').forEach((el, i) => {
+      el.style.transition = 'none';
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(16px)';
+      el.offsetHeight;
+      const delay = i * 0.07;
+      el.style.transition = `opacity 0.45s ease ${delay}s, transform 0.45s ease ${delay}s`;
+      el.style.opacity = '1';
+      el.style.transform = 'translateY(0)';
+    });
+    // progress bars
+    setTimeout(() => {
+      slide.querySelectorAll('.pfill').forEach((b, i) => {
+        b.style.width = '0%';
+        b.style.transition = 'none';
+        b.offsetHeight;
+        b.style.transition = `width 0.75s ease ${i * 0.1}s`;
+        b.style.width = (b.dataset.w || 0) + '%';
+      });
+    }, 200);
+  }
+ 
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); changeSlide(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); changeSlide(-1); }
+  });
+ 
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const d = tx - e.changedTouches[0].clientX;
+    if (Math.abs(d) > 50) changeSlide(d > 0 ? 1 : -1);
+  });
+ 
+  document.addEventListener('mousemove', e => {
+    document.getElementById('spotlight').style.background =
+      `radial-gradient(500px circle at ${e.clientX}px ${e.clientY}px, rgba(0,180,160,0.04), transparent 40%)`;
+  });
+ 
+  animateSlide(document.querySelector('.slide.active'));
+</script>
+</body>
+</html>
+ 
